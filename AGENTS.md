@@ -1,21 +1,14 @@
 # 经典研读室项目约定
 
-适用范围为本工作区。改动网站前先阅读 standards/READING_RULES.md 和 docs/SOURCE_AUDIT.md。涉及数据接口时，另按下述约定读取数据契约及标注规则。
+修改网站先读 [网站呈现规则](standards/READING_RULES.md)。涉及数据接口或经注呈现，另读 [阅读契约 2.0](standards/DATA_CONTRACT.md) 和 [标注规则](standards/ANNOTATION_RULES.md)，并核对同工作区 jingzhu-duidu 的 docs/一坐两忘_经典数据库规范_v2.0.md。上游 2.0 为唯一现行文献规范，网站不得另行定义文献字段、校核或自动跨版对齐规则。
 
-## 经典数据标准
+## 数据与阅读
 
-经典数据的数据契约、JSON Schema、语义校验规则和注本制作流程由 [jingzhu-duidu](https://github.com/KidgardenShen/jingzhu-duidu) 统一维护。Codex 修改导入、校验或经注呈现前，须阅读所用版本的 Schema、语义校验器、数据导入规范和经注关联规范。软件根据 `target_refs` 解释学术关系，根据 `display_groups` 实现阅读入口。导入前执行结构和语义校验。
+- 以统一 SQLite 文献数据库为权威来源，通过 jingzhu-reader/2.0 只读接口消费数据。正式彩线仅采用 confirmed_display 和前端精确切片复核；直接解释对象独立。
+- 文献制作以 jingzhu-duidu 的 2.0 Skill 为准。本仓库 Skill 仅路由制作任务。录入、修订和归档由数据库工作台处理；默认读 corpus，可显式切换 demo。
+- 历史 JSON Schema、模板、校验器和旧书架软件仅作兼容、迁移及回归运行资产，不是现行文献规范。未经另行授权不删除用户数据、不迁移旧库、不切换生产站点。
+- 数据库、原始文献与校核报告独立管理，不随软件提交。测试使用隔离合成夹具或数据库，演示资料不作正式文献。
 
-兼容现有 `1.0.0` 和 `1.1.0` 注本的上游版本发布后，在 `standards/jingzhu-duidu/` 接入 Git 子模块并固定到该发布对应的提交。升级时更新所固定的提交，并验证网站和命令行对合成样例的校验结果一致。接入完成前使用现有本地 Schema 与共享 JavaScript 校验器，契约改动在标准仓库维护。公开软件仓库的子模块需要单独取得私有标准仓库的读取权限。
+## 开发与验收
 
-过渡期间，`standards/DATA_CONTRACT.md`、`standards/ANNOTATION_RULES.md` 和 `standards/edition.schema.json` 是当前软件实际使用的兼容副本。上游接入时，检查构建、浏览器导入和命令行的标准入口均使用同一个固定版本，再移除重复副本。
-
-`schema_version` 标识 JSON 格式及其校验规则。破坏格式兼容性的变更须使用新的 `schema_version`。`data_version` 标识单个注本的内容修订。补译、校字等内容改动再次入架时，使用新的 `data_version`。书架按 `[work.work_id, edition.edition_id, data_version]` 保存修订。
-
-## 软件开发与验收
-
-数字书院维护导入器、数据库、API、阅读器和软件回归测试。
-本机整理的注本及校核报告放在 `editions/`，标准发行 ZIP 由标准仓库管理。这两类文件均不随软件提交。
-导入在一次事务内直接入架，修订独立保存。测试数据仅放在 standards/fixtures/ 或 tests/，正式书架初始为空。发布及旧站切换另行安排。
-提交前执行 `pnpm build`，其中包括导入、存储和阅读规则的回归测试。
-新制及重制注本交付时逐章核对今译，并运行 `node scripts/validate.mjs --for-delivery <文件路径>`。
+提交前执行 pnpm build，按范围运行 pnpm test、2.0 阅读适配及 SQLite 接口回归；核对当前 API 及核定门槛并按需求实际浏览。涉及历史运行资产或迁移时使用 test:parity 进行兼容回归，不能作为新文献验收。修改接口时同步核对上游标准。未完成的正式交换协议、章节、分页、规模性能和生产发布不得声称完成。
